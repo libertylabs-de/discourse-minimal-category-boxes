@@ -3,6 +3,7 @@ import { service } from "@ember/service";
 
 import CategoryBoxes from "./category-boxes";
 import CategoryHeader from "./category-header";
+import CategoryFooterLink from "./category-footer-link";
 
 export default class CustomCategoryBoxes extends Component {
   @service router;
@@ -243,6 +244,20 @@ export default class CustomCategoryBoxes extends Component {
             @categories={{this.fifthCategories}}
           />
         {{/if}}
+
+        {{#if this.firstCategories.length}}
+          {{#if this.firstHeader}}
+            <CategoryHeader
+              @header={{this.firstHeader}}
+              @className="custom-category-header-first"
+            />
+          {{/if}}
+        
+          <CategoryBoxes @categories={{this.firstCategories}} />
+        
+          <CategoryFooterLink @label="Alle Kategorien" @href="/categories" />
+        {{/if}}
+
       {{else if this.isHomepage}}
         {{!--
           Fallback only when no configured section has any valid IDs.
