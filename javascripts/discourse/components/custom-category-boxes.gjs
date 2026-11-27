@@ -195,6 +195,7 @@ export default class CustomCategoryBoxes extends Component {
           <CategoryBoxes
             @categories={{this.firstCategories}}
           />
+          <CategoryFooterLink @label="Alle Kategorien" @href="/categories" />
         {{/if}}
 
         {{#if this.secondCategories.length}}
@@ -243,19 +244,6 @@ export default class CustomCategoryBoxes extends Component {
           <CategoryBoxes
             @categories={{this.fifthCategories}}
           />
-        {{/if}}
-
-        {{#if this.firstCategories.length}}
-          {{#if this.firstHeader}}
-            <CategoryHeader
-              @header={{this.firstHeader}}
-              @className="custom-category-header-first"
-            />
-          {{/if}}
-        
-          <CategoryBoxes @categories={{this.firstCategories}} />
-        
-          <CategoryFooterLink @label="Alle Kategorien" @href="/categories" />
         {{/if}}
 
       {{else if this.isHomepage}}
