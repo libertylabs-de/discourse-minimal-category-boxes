@@ -28,7 +28,7 @@
   justify-content: center;
 
   @include viewport.from(sm) {
-    margin: var(--space-8) 0;
+    margin: var(--space-8) 0 0;
   }
 
   &:empty {
