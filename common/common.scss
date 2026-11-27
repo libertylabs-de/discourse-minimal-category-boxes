@@ -675,3 +675,36 @@
 .custom-category-header-first {
   display: none;
 }
+
+// ── "Alle Kategorien →" link under the first category row ───────────────────
+.custom-category-boxes__footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: var(--space-4) 0 var(--space-8);
+}
+
+.custom-category-boxes__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--primary-high);
+  font-size: var(--font-up-1);
+  font-weight: 600;
+  text-decoration: none;
+
+  .d-icon {
+    width: 1em;
+    height: 1em;
+    transition: transform 0.15s ease;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--tertiary);
+
+    .d-icon {
+      transform: translateX(3px);
+    }
+  }
+}
