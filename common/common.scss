@@ -579,15 +579,10 @@
   inset: 0;
   background:
     linear-gradient(
-      180deg,
-      var(--quaternary) 0%,
-      var(--primary-100) 50%,
-      var(--primary-100) 100%
-    ),
-    linear-gradient(
-      0deg,
-      var(--secondary) 0%,
-      var(--secondary) 100%
+      175deg, 
+      var(--quaternary) 0vh, 
+      var(--quaternary-low) 30vh, 
+      var(--quaternary-low) 100vh
     );
   pointer-events: none;
   content: "";
