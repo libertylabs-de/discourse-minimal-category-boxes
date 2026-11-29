@@ -6,6 +6,12 @@ import { ajax } from "discourse/lib/ajax";
 import CategoryLogo from "discourse/components/category-logo";
 import CategoryTitleBefore from "discourse/components/category-title-before";
 
+import {
+  currentPathname,
+  isAllowedCategoryFilter,
+  parseCategoryPath,
+} from "../lib/liberty-routes";
+
 export default class LibertyCategoryHeader extends Component {
   @service router;
 
@@ -15,23 +21,23 @@ export default class LibertyCategoryHeader extends Component {
   loadedCategoryId = null;
   loadingCategoryId = null;
 
-  get currentUrl() {
-    return (
-      this.router.currentURL ||
-      window.location.pathname ||
-      ""
-    );
-  }
-
   get pathname() {
-    return this.currentUrl.split("?")[0];
+    return currentPathname(this.router);
   }
 
+  /*
+   * Parses e.g.
+   *   /c/linux/5
+   *   /c/linux/hardware/12/l/latest
+   *   /c/linux/5/none/l/hot
+   */
+  get parsedCategoryPath() {
+    return parseCategoryPath(this.pathname);
+  }
+
+  // Plain category page or one of the allowed filters (latest, hot, new).
   get isCategoryPage() {
-    return (
-      this.pathname === "/c" ||
-      this.pathname.startsWith("/c/")
-    );
+    return isAllowedCategoryFilter(this.parsedCategoryPath);
   }
 
   get categoryId() {
@@ -39,15 +45,7 @@ export default class LibertyCategoryHeader extends Component {
       return null;
     }
 
-    const parts = this.pathname
-      .split("/")
-      .filter(Boolean);
-
-    const lastPart = parts.at(-1);
-
-    return /^\d+$/.test(lastPart)
-      ? lastPart
-      : null;
+    return this.parsedCategoryPath?.id || null;
   }
 
   get categoryUrlKey() {
@@ -80,10 +78,7 @@ export default class LibertyCategoryHeader extends Component {
           return;
         }
 
-        this.category =
-          response.category ||
-          response;
-
+        this.category = response.category || response;
         this.loadedCategoryId = categoryId;
       })
       .catch((error) => {
@@ -129,9 +124,7 @@ export default class LibertyCategoryHeader extends Component {
       return null;
     }
 
-    const escapedUrl = url
-      .replace(/\\/g, "\\\\")
-      .replace(/"/g, '\\"');
+    const escapedUrl = url.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
     return `--liberty-category-background: url("${escapedUrl}")`;
   }
@@ -151,9 +144,7 @@ export default class LibertyCategoryHeader extends Component {
         >
           <div class="liberty-category-header-title">
             <h1>
-              <CategoryTitleBefore
-                @category={{this.displayCategory}}
-              />
+              <CategoryTitleBefore @category={{this.displayCategory}} />
               {{this.displayCategory.name}}
             </h1>
 
@@ -165,9 +156,7 @@ export default class LibertyCategoryHeader extends Component {
           </div>
 
           {{#if this.categoryLogoUrl}}
-            <CategoryLogo
-              @category={{this.displayCategory}}
-            />
+            <CategoryLogo @category={{this.displayCategory}} />
           {{/if}}
         </div>
       {{/if}}
