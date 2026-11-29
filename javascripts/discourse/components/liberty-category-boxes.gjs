@@ -1,6 +1,13 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
+import {
+  currentPathname,
+  isAllowedCategoryFilter,
+  isCategoriesIndex,
+  isDiscoveryHome,
+  parseCategoryPath,
+} from "../lib/liberty-routes";
 import CategoryBoxes from "./category-boxes";
 import CustomCategoryBoxes from "./custom-category-boxes";
 import LibertyCategoryHeader from "./liberty-category-header";
@@ -9,50 +16,34 @@ export default class LibertyCategoryBoxes extends Component {
   @service router;
   @service site;
 
-  get currentUrl() {
-    return (
-      this.router.currentURL ||
-      window.location.pathname ||
-      ""
-    );
-  }
-
   get pathname() {
-    return this.currentUrl.split("?")[0];
+    return currentPathname(this.router);
   }
 
+  // "/", "/latest", "/hot", "/new"
   get isHomepage() {
-    return (
-      this.pathname === "/" ||
-      this.pathname === ""
-    );
+    return isDiscoveryHome(this.pathname);
   }
 
   get isCategoriesPage() {
-    return (
-      this.pathname === "/categories" ||
-      this.pathname === "/categories/"
-    );
+    return isCategoriesIndex(this.pathname);
   }
 
+  get parsedCategoryPath() {
+    return parseCategoryPath(this.pathname);
+  }
+
+  // "/c/...", "/c/.../l/latest", "/c/.../l/hot", "/c/.../l/new"
   get isCategoryPage() {
-    return (
-      this.pathname === "/c" ||
-      this.pathname.startsWith("/c/")
-    );
+    return isAllowedCategoryFilter(this.parsedCategoryPath);
   }
 
   get currentSlugPath() {
-    if (!this.isCategoryPage) {
-      return null;
-    }
+    return this.parsedCategoryPath?.slugPath || null;
+  }
 
-    return this.pathname
-      .replace(/^\/c\//, "")
-      .split("/")
-      .filter(Boolean)
-      .filter((part) => !/^\d+$/.test(part))
-      .join("/");
+  get currentCategoryId() {
+    return this.parsedCategoryPath?.id || null;
   }
 
   get categoryTree() {
@@ -106,16 +97,22 @@ export default class LibertyCategoryBoxes extends Component {
   }
 
   get currentCategory() {
-    return this.findCategory(
-      this.categoryTree,
-      this.currentSlugPath
-    );
+    // Prefer the ID (unambiguous), fall back to the slug path.
+    const id = Number(this.currentCategoryId);
+
+    if (id) {
+      const byId = this.categoryTree.find((c) => Number(c.id) === id);
+
+      if (byId) {
+        return byId;
+      }
+    }
+
+    return this.findCategory(this.categoryTree, this.currentSlugPath);
   }
 
   get subcategories() {
-    return this.getCategoryChildren(
-      this.currentCategory
-    );
+    return this.getCategoryChildren(this.currentCategory);
   }
 
   get shouldDisplaySubcategories() {
@@ -150,18 +147,14 @@ export default class LibertyCategoryBoxes extends Component {
       return null;
     }
 
-    const escapedUrl = url
-      .replace(/\\/g, "\\\\")
-      .replace(/"/g, '\\"');
+    const escapedUrl = url.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
     return `--liberty-category-background: url("${escapedUrl}")`;
   }
 
   <template>
     {{#if this.isHomepage}}
-      <CustomCategoryBoxes
-        @outletArgs={{this.globalOutletArgs}}
-      />
+      <CustomCategoryBoxes @outletArgs={{this.globalOutletArgs}} />
     {{else if this.isCategoriesPage}}
       {{! Leave /categories completely untouched. }}
     {{else if this.isCategoryPage}}
@@ -171,12 +164,10 @@ export default class LibertyCategoryBoxes extends Component {
       >
         <div class="liberty-category-content">
           <LibertyCategoryHeader />
-  
+
           {{#if this.shouldDisplaySubcategories}}
             <div class="custom-category-boxes-container">
-              <CategoryBoxes
-                @categories={{this.subcategories}}
-              />
+              <CategoryBoxes @categories={{this.subcategories}} />
             </div>
           {{/if}}
         </div>
